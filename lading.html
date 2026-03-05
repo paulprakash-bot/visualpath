@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Reimagined with AI - VisualPath Workshop</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+html,body{width:100vw;background:linear-gradient(to bottom,#fff,#f9fafc);color:#333;position:relative;}
+img{width:100%;height:100%;object-fit:cover;}
+section{position:relative;width:100vw;min-height:auto;overflow:hidden;z-index:2;}
+#grid{display:none;}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 80px;position:fixed;width:100%;background:rgba(255,255,255,0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,0.1);box-shadow:0 4px 30px rgba(0,0,0,0.05);z-index:100;}
+.nav-logo{font-size:22px;font-weight:600;color:#4f46e5;display:flex;align-items:center;}
+.nav-logo img{height:60px;width:auto;}
+nav ul{display:flex;list-style:none;}
+nav ul li{margin-left:30px;}
+nav ul li a{text-decoration:none;color:#333;font-weight:500;transition:0.3s;}
+nav ul li a:hover{color:#4f46e5;}
+.btn{background:#4f46e5;color:white;padding:10px 18px;border-radius:6px;text-decoration:none;transition:0.3s;}
+.btn:hover{background:#3730a3;transform:translateY(-2px);}
+.sticky{background:linear-gradient(to bottom,#fff,#f9fafc);color:#333;height:100vh;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(rgba(79,70,229,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(79,70,229,0.03) 1px,transparent 1px);background-size:50px 50px;opacity:0.5;}
+.hero-gradient{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(79,70,229,0.15),transparent 70%);filter:blur(100px);}
+.logo{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:0;z-index:20;}
+.col{display:flex;flex-direction:column;justify-content:center;}
+.col:nth-child(1){gap:0;}
+.col:nth-child(2){margin-left:-2px;margin-top:35px;}
+.col:nth-child(3){margin-left:-2px;margin-bottom:35px;}
+.block{width:35px;height:35px;background-color:#4f46e5;margin:2px;box-shadow:0 0 20px rgba(79,70,229,0.3);}
+.cubes{position:absolute;top:0;left:0;width:100vw;height:100vh;transform-style:preserve-3d;perspective:10000px;}
+.cube{position:absolute;width:150px;height:150px;transform-style:preserve-3d;}
+.cube>div{position:absolute;width:150px;height:150px;transform-style:preserve-3d;backface-visibility:visible;}
+.front{transform:translateZ(75px);}
+.back{transform:translateZ(-75px) rotateY(180deg);}
+.right{transform:translateX(75px) rotateY(90deg);}
+.left{transform:translateX(-75px) rotateY(-90deg);}
+.top{transform:translateY(-75px) rotateX(90deg);}
+.bottom{transform:translateY(75px) rotateX(-90deg);}
+.cube-1{top:-55%;left:37.5%;transform:translate3d(-50%,-50%,-30000px) rotateX(360deg) rotateY(-360deg) rotateZ(-48deg);}
+.cube-2{top:-35%;left:32.5%;transform:translate3d(-50%,-50%,-30000px) rotateX(-180deg) rotateY(180deg) rotateZ(90deg);}
+.cube-3{top:-65%;left:50%;transform:translate3d(-50%,-50%,-30000px) rotateX(-90deg) rotateY(-90deg) rotateZ(-180deg);}
+.cube-4{top:-35%;left:50%;transform:translate3d(-50%,-50%,-30000px) rotateX(-90deg) rotateY(-90deg) rotateZ(-180deg);}
+.cube-5{top:-55%;left:62.5%;transform:translate3d(-50%,-50%,-30000px) rotateX(180deg) rotateY(180deg) rotateZ(-135deg);}
+.cube-6{top:-35%;left:67.5%;transform:translate3d(-50%,-50%,-30000px) rotateX(-90deg) rotateY(-180deg) rotateZ(-180deg);}
+.header-1{width:60%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(1);transform-origin:center;text-align:center;color:#333;z-index:10;padding:20px 0;}
+.header-1 h1{font-weight:700;font-size:5rem;line-height:1.5;letter-spacing:-3px;margin-bottom:20px;background:linear-gradient(to bottom,#000,#666);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-1 p{font-size:1.5rem;font-weight:300;opacity:0.7;color:#333;}
+.header-2{width:40%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.75);transform-origin:center;text-align:center;opacity:0;filter:blur(10px);color:#333;z-index:10;}
+.header-2 h2{margin-bottom:0.5rem;font-size:2rem;}
+.header-2 p{font-size:1.1rem;font-weight:lighter;opacity:0.8;}
+.workshop-details{padding:80px 80px 60px;background:transparent;}
+.section-header{text-align:center;margin-bottom:50px;}
+.section-header h2{font-size:2.8rem;font-weight:700;margin-bottom:12px;color:#1a1a1a;}
+.section-header p{font-size:1.1rem;color:#666;max-width:600px;margin:0 auto;}
+.details-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:1200px;margin:0 auto;}
+.detail-card{background:#fff;color:#333;padding:30px 25px;border-radius:16px;text-align:center;transition:0.3s;border:1px solid #e5e7eb;box-shadow:0 4px 20px rgba(0,0,0,0.08);}
+.detail-card:hover{transform:translateY(-8px);box-shadow:0 12px 40px rgba(79,70,229,0.15);border-color:#4f46e5;}
+.detail-card h3{font-size:1.2rem;margin-bottom:15px;color:#4f46e5;font-weight:600;}
+.detail-card p{margin:6px 0;opacity:0.8;font-size:0.95rem;color:#666;font-weight:400;}
+.detail-card p:first-of-type{font-weight:600;color:#333;font-size:1.05rem;}
+.learn-section{padding:80px 80px 60px;background:transparent;text-align:center;}
+.learn-section h2{font-size:2.8rem;margin-bottom:12px;font-weight:700;color:#1a1a1a;}
+.learn-section>p{font-size:1.1rem;color:#666;margin-bottom:50px;}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1200px;margin:0 auto;}
+.learn-card{background:white;padding:25px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.05);transition:0.3s;text-align:left;border:1px solid #e5e7eb;}
+.learn-card:hover{transform:translateY(-5px);box-shadow:0 10px 30px rgba(0,0,0,0.1);border-color:#4f46e5;}
+.learn-icon{font-size:2.5rem;margin-bottom:12px;}
+.learn-card h3{margin-bottom:8px;color:#333;font-size:1.1rem;font-weight:600;}
+.learn-card p{color:#666;line-height:1.5;font-size:0.95rem;}
+.features{padding:80px 80px 60px;text-align:center;background:transparent;}
+.features h2{font-size:2.8rem;margin-bottom:12px;font-weight:700;color:#1a1a1a;}
+.features>p{font-size:1.1rem;color:#666;margin-bottom:50px;}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:1200px;margin:0 auto;}
+.feature-card{background:#f9fafc;padding:30px 25px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.05);transform:translateY(30px);opacity:0;transition:0.6s;border:1px solid #e5e7eb;}
+.feature-card.show{transform:translateY(0);opacity:1;}
+.feature-card h3{margin-bottom:10px;font-size:1.1rem;font-weight:600;}
+.feature-card p{font-size:0.95rem;color:#666;line-height:1.5;}
+.registration{padding:80px 80px;background:transparent;color:#333;position:relative;}
+.registration::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,rgba(79,70,229,0.05),rgba(124,58,237,0.05));z-index:-1;}
+.registration-container{max-width:700px;margin:0 auto;text-align:center;}
+.registration h2{font-size:2.8rem;margin-bottom:12px;font-weight:700;color:#1a1a1a;}
+.registration>p{font-size:1.1rem;margin-bottom:40px;color:#666;}
+.registration-form{background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:40px;border-radius:20px;border:1px solid rgba(255,255,255,0.8);box-shadow:0 8px 32px rgba(0,0,0,0.1);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.registration-form input,.registration-form select{width:100%;padding:16px;border:1px solid #e5e7eb;border-radius:12px;font-size:15px;background:rgba(255,255,255,0.9);transition:all 0.3s;font-family:'Poppins',sans-serif;}
+.registration-form input:focus,.registration-form select:focus{outline:none;border-color:#4f46e5;background:white;box-shadow:0 0 0 3px rgba(79,70,229,0.1);}
+.registration-form input::placeholder{color:#999;}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;margin-top:10px;box-shadow:0 4px 15px rgba(79,70,229,0.3);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(79,70,229,0.4);}
+.form-note{margin-top:20px;font-size:13px;color:#666;}
+.cta{background:transparent;color:#333;padding:60px 20px;text-align:center;border-top:1px solid #e5e7eb;}
+.cta h2{font-size:2rem;margin-bottom:12px;font-weight:600;}
+.cta p{font-size:1rem;margin-bottom:20px;color:#666;}
+.cta .btn{background:linear-gradient(135deg,#4f46e5,#7c3aed);padding:14px 32px;font-size:16px;box-shadow:0 4px 15px rgba(79,70,229,0.3);}
+footer{padding:25px;text-align:center;background:#f9fafc;color:#666;border-top:1px solid #e5e7eb;font-size:0.9rem;}
+.blob{position:fixed;border-radius:50%;filter:blur(100px);opacity:0.2;animation:float 20s infinite ease-in-out;z-index:0;pointer-events:none;}
+.blob1{width:400px;height:400px;background:linear-gradient(45deg,#667eea,#764ba2);top:10%;left:10%;animation-delay:0s;}
+.blob2{width:350px;height:350px;background:linear-gradient(45deg,#f093fb,#f5576c);top:50%;right:10%;animation-delay:5s;}
+.blob3{width:300px;height:300px;background:linear-gradient(45deg,#4facfe,#00f2fe);bottom:20%;left:20%;animation-delay:10s;}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-30px) scale(1.1);}66%{transform:translate(-20px,20px) scale(0.9);}}
+</style>
+</head>
+<body>
+<canvas id="grid"></canvas>
+<nav>
+<div class="nav-logo"><img src="./Visualpath-LOGO copy-01 (1)-01 (1) (1).png" alt="VisualPath"></div>
+<ul>
+<li><a href="#">Home</a></li>
+<li><a href="#features">Highlights</a></li>
+<li><a href="#register">Register</a></li>
+<li><a href="#">Contact</a></li>
+</ul>
+<a href="#register" class="btn">Register Now</a>
+</nav>
+<section class="sticky">
+<div class="hero-grid"></div>
+<div class="hero-gradient"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="logo">
+<div class="col"><div class="block"></div><div class="block"></div></div>
+<div class="col"><div class="block"></div><div class="block"></div></div>
+<div class="col"><div class="block"></div><div class="block"></div></div>
+</div>
+<div class="cubes">
+<div class="cube cube-1"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+<div class="cube cube-2"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+<div class="cube cube-3"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+<div class="cube cube-4"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+<div class="cube cube-5"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+<div class="cube cube-6"><div class="front"></div><div class="back"></div><div class="right"></div><div class="left"></div><div class="top"></div><div class="bottom"></div></div>
+</div>
+<div class="header-1">
+<h1>DevOps Reimagined with AI</h1>
+<p>Smarter Pipelines. Faster Delivery. Intelligent Automation</p>
+</div>
+<div class="header-2">
+<h2>Join VisualPath's Free Workshop</h2>
+<p>Learn how AI is transforming DevOps. Master cutting-edge techniques to automate workflows, optimize pipelines, and accelerate delivery with intelligent solutions.</p>
+</div>
+</section>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<section class="workshop-details">
+<div class="section-header">
+<h2>Workshop Details</h2>
+<p>Everything you need to know about this exclusive learning opportunity</p>
+</div>
+<div class="details-container">
+<div class="detail-card"><h3>📅 Date & Time</h3><p>January 25, 2025</p><p>10:00 AM - 4:00 PM IST</p></div>
+<div class="detail-card"><h3>🎯 Format</h3><p>Live Online Workshop</p><p>Interactive Sessions</p></div>
+<div class="detail-card"><h3>👨‍💻 Level</h3><p>Beginner to Intermediate</p><p>Hands-on Labs Included</p></div>
+<div class="detail-card"><h3>🎓 Certificate</h3><p>Free Completion Certificate</p><p>Workshop Materials Provided</p></div>
+</div>
+</section>
+<section class="learn-section">
+<h2>What You'll Master</h2>
+<p>Comprehensive curriculum designed by industry experts</p>
+<div class="learn-grid">
+<div class="learn-card"><div class="learn-icon"></div><h3>AI in DevOps</h3><p>Understand how AI is revolutionizing DevOps practices and automating complex workflows</p></div>
+<div class="learn-card"><div class="learn-icon"></div><h3>Smart CI/CD Pipelines</h3><p>Build intelligent pipelines that self-optimize and predict deployment issues</p></div>
+<div class="learn-card"><div class="learn-icon"></div><h3>Predictive Monitoring</h3><p>Implement AI-powered monitoring to detect and prevent issues before they occur</p></div>
+<div class="learn-card"><div class="learn-icon"></div><h3>Automated Testing</h3><p>Leverage AI for intelligent test generation and automated quality assurance</p></div>
+<div class="learn-card"><div class="learn-icon"></div><h3>Performance Optimization</h3><p>Use machine learning to analyze and optimize system performance automatically</p></div>
+<div class="learn-card"><div class="learn-icon"></div><h3>Security Automation</h3><p>Apply AI for threat detection and automated security compliance</p></div>
+</div>
+</section>
+<section class="features" id="features">
+<h2>Why Choose This Workshop</h2>
+<p>Premium learning experience with hands-on practice</p>
+<div class="feature-grid">
+<div class="feature-card"><h3>🎯 Real-World Projects</h3><p>Work on actual DevOps scenarios with AI integration</p></div>
+<div class="feature-card"><h3>🛠️ Hands-On Labs</h3><p>Practice with industry-standard tools and platforms</p></div>
+<div class="feature-card"><h3>👥 Expert Instructors</h3><p>Learn from experienced DevOps and AI professionals</p></div>
+<div class="feature-card"><h3>💬 Live Q&A Sessions</h3><p>Get your questions answered in real-time</p></div>
+<div class="feature-card"><h3>📚 Learning Resources</h3><p>Access to exclusive materials and documentation</p></div>
+<div class="feature-card"><h3>🤝 Community Access</h3><p>Join our DevOps AI community for ongoing support</p></div>
+</div>
+</section>
+<section class="registration" id="register">
+<div class="registration-container">
+<h2>Register for Free Workshop</h2>
+<p>Limited seats available. Secure your spot now!</p>
+<form class="registration-form">
+<div class="form-row">
+<input type="text" placeholder="Full Name" required>
+<input type="email" placeholder="Email Address" required>
+</div>
+<div class="form-row">
+<input type="tel" placeholder="Phone Number" required>
+<input type="text" placeholder="Company/Organization">
+</div>
+<div class="form-row">
+<select required><option value="">Experience Level</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select>
+<select required><option value="">Current Role</option><option value="developer">Developer</option><option value="devops">DevOps Engineer</option><option value="sysadmin">System Admin</option><option value="student">Student</option><option value="other">Other</option></select>
+</div>
+<button type="submit" class="submit-btn">Register Now - It's Free!</button>
+<p class="form-note">By registering, you agree to receive workshop updates via email</p>
+</form>
+</div>
+</section>
+<section class="cta">
+<h2>Questions About the Workshop?</h2>
+<p>Contact us at workshop@visualpath.in or call +91-9999999999</p>
+<br>
+<a href="#" class="btn">Download Brochure</a>
+</section>
+<footer><p>© 2026 VisualPath. All rights reserved.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.19/dist/lenis.min.js"></script>
+<script type="module">
+const cubesData={"cube-1":{initial:{top:-55,left:37.5,rotateX:360,rotateY:-360,rotateZ:-48,z:-30000},final:{top:50,left:15,rotateX:0,rotateY:3,rotateZ:0,z:0}},"cube-2":{initial:{top:-35,left:32.5,rotateX:-360,rotateY:360,rotateZ:90,z:-30000},final:{top:75,left:25,rotateX:1,rotateY:2,rotateZ:0,z:0}},"cube-3":{initial:{top:-65,left:50,rotateX:-360,rotateY:-360,rotateZ:-180,z:-30000},final:{top:25,left:25,rotateX:-1,rotateY:2,rotateZ:0,z:0}},"cube-4":{initial:{top:-35,left:50,rotateX:-360,rotateY:-360,rotateZ:-180,z:-30000},final:{top:75,left:75,rotateX:1,rotateY:-2,rotateZ:0,z:0}},"cube-5":{initial:{top:-55,left:62.5,rotateX:360,rotateY:360,rotateZ:-135,z:-30000},final:{top:25,left:75,rotateX:-1,rotateY:-2,rotateZ:0,z:0}},"cube-6":{initial:{top:-35,left:67.5,rotateX:-180,rotateY:-360,rotateZ:-180,z:-30000},final:{top:50,left:85,rotateX:0,rotateY:-3,rotateZ:0,z:0}}};
+document.addEventListener("DOMContentLoaded",()=>{
+const lenis=new Lenis();
+lenis.on("scroll",ScrollTrigger.update);
+gsap.ticker.add((time)=>{lenis.raf(time*1000);});
+gsap.ticker.lagSmoothing(0);
+const stickySection=document.querySelector(".sticky");
+const logo=document.querySelector(".logo");
+const cubesContainer=document.querySelector(".cubes");
+const header1=document.querySelector(".header-1");
+const header2=document.querySelector(".header-2");
+const stickyHeight=window.innerHeight*4;
+const cubeFaces=document.querySelectorAll(".cube > div");
+let imageCounter=1;
+const devopsImages=['https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?w=400','https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400','https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=400','https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400','https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400','https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400','https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400','https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=400','https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=400','https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400','https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400','https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=400','https://images.unsplash.com/photo-1563206767-5b18f218e8de?w=400','https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=400','https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=400','https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400','https://images.unsplash.com/photo-1484417894907-623942c8ee29?w=400','https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?w=400','https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400','https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400','https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400','https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400','https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400','https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400','https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=400','https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400','https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=400','https://images.unsplash.com/photo-1550439062-609e1531270e?w=400','https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400','https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400','https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400','https://images.unsplash.com/photo-1552664730-d307ca884978?w=400','https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=400'];
+cubeFaces.forEach((face)=>{
+const img=document.createElement("img");
+img.src=devopsImages[imageCounter-1];
+img.alt=`DevOps AI image ${imageCounter}`;
+face.appendChild(img);
+imageCounter++;
+});
+const interpolate=(start,end,progress)=>start+(end-start)*progress;
+ScrollTrigger.create({
+trigger:stickySection,start:"top top",end:`+=${stickyHeight}px`,scrub:1,pin:true,pinSpacing:true,
+onUpdate:(self)=>{
+const initialProgress=Math.min(self.progress*20,1);
+logo.style.filter=`blur(${interpolate(0,20,initialProgress)}px)`;
+const logoOpacityProgress=self.progress>=0.02?Math.min((self.progress-0.02)*100,1):0;
+logo.style.opacity=1-logoOpacityProgress;
+const cubesOpacityProgress=self.progress>=0.01?Math.min((self.progress-0.01)*100,1):0;
+cubesContainer.style.opacity=cubesOpacityProgress;
+const header1Progress=Math.min(self.progress*2.5,1);
+header1.style.transform=`translate(-50%,-50%) scale(${interpolate(1,1.5,header1Progress)})`;
+header1.style.filter=`blur(${interpolate(0,20,header1Progress)}px)`;
+header1.style.opacity=1-header1Progress;
+const header2StartProgress=(self.progress-0.4)*10;
+const header2Progress=Math.max(0,Math.min(header2StartProgress,1));
+const header2Scale=interpolate(0.75,1,header2Progress);
+const header2Blur=interpolate(10,0,header2Progress);
+header2.style.transform=`translate(-50%,-50%) scale(${header2Scale})`;
+header2.style.filter=`blur(${header2Blur}px)`;
+header2.style.opacity=header2Progress;
+const firstPhaseProgress=Math.min(self.progress*2,1);
+const secondPhaseProgress=self.progress>=0.5?(self.progress-0.5)*2:0;
+Object.entries(cubesData).forEach(([cubeClass,data])=>{
+const cube=document.querySelector(`.${cubeClass}`);
+const{initial,final}=data;
+const currentTop=interpolate(initial.top,final.top,firstPhaseProgress);
+const currentLeft=interpolate(initial.left,final.left,firstPhaseProgress);
+const currentRotateX=interpolate(initial.rotateX,final.rotateX,firstPhaseProgress);
+const currentRotateY=interpolate(initial.rotateY,final.rotateY,firstPhaseProgress);
+const currentRotateZ=interpolate(initial.rotateZ,final.rotateZ,firstPhaseProgress);
+const currentZ=interpolate(initial.z,final.z,firstPhaseProgress);
+let additionalRotation=0;
+if(cubeClass==="cube-2"){additionalRotation=interpolate(0,180,secondPhaseProgress);}
+else if(cubeClass==="cube-4"){additionalRotation=interpolate(0,-180,secondPhaseProgress);}
+cube.style.top=`${currentTop}%`;
+cube.style.left=`${currentLeft}%`;
+cube.style.transform=`translate3d(-50%,-50%,${currentZ}px) rotateX(${currentRotateX}deg) rotateY(${currentRotateY+additionalRotation}deg) rotateZ(${currentRotateZ}deg)`;
+});
+}
+});
+const cards=document.querySelectorAll(".feature-card");
+window.addEventListener("scroll",()=>{
+cards.forEach(card=>{
+const cardTop=card.getBoundingClientRect().top;
+if(cardTop<window.innerHeight-100){card.classList.add("show");}
+});
+});
+const canvas=document.getElementById("grid");
+const ctx=canvas.getContext("2d");
+let width=canvas.width=window.innerWidth;
+let height=canvas.height=document.documentElement.scrollHeight;
+let mouse={x:-9999,y:-9999};
+const squareSize=80;
+const grid=[];
+function initGrid(){
+grid.length=0;
+for(let x=0;x<width;x+=squareSize){
+for(let y=0;y<height;y+=squareSize){
+grid.push({x,y,alpha:0,fading:false,lastTouched:0});
+}
+}
+}
+function getCellAt(x,y){
+return grid.find(cell=>x>=cell.x&&x<cell.x+squareSize&&y>=cell.y&&y<cell.y+squareSize);
+}
+window.addEventListener("resize",()=>{
+width=canvas.width=window.innerWidth;
+height=canvas.height=document.documentElement.scrollHeight;
+initGrid();
+});
+window.addEventListener("mousemove",(e)=>{
+mouse.x=e.clientX;
+mouse.y=e.clientY+window.scrollY;
+const cell=getCellAt(mouse.x,mouse.y);
+if(cell){
+cell.alpha=1;
+cell.fading=false;
+cell.lastTouched=Date.now();
+}
+});
+function animate(){
+ctx.clearRect(0,0,width,height);
+const now=Date.now();
+grid.forEach(cell=>{
+if(cell.alpha>0){
+if(now-cell.lastTouched>100){cell.fading=true;}
+if(cell.fading){
+cell.alpha-=0.02;
+if(cell.alpha<0)cell.alpha=0;
+}
+ctx.fillStyle=`rgba(79,70,229,${cell.alpha*0.5})`;
+ctx.fillRect(cell.x+1,cell.y+1,squareSize-2,squareSize-2);
+}
+});
+requestAnimationFrame(animate);
+}
+initGrid();
+animate();
+});
+</script>
+</body>
+</html>

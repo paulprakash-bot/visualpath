@@ -179,4 +179,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   initGrid();
   animate();
+
+  // Text reveal animation
+  document.querySelectorAll('.text-reveal .line').forEach((line) => {
+    const imgSpan = line.querySelector('.img-span');
+    if (imgSpan) {
+      gsap.to(imgSpan, {
+        width: 300,
+        ease: "none",
+        scrollTrigger: {
+          trigger: line,
+          start: "top 90%",
+          end: "top 40%",
+          scrub: 1,
+        }
+      });
+    }
+  });
 });

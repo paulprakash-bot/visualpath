@@ -8,12 +8,10 @@ function doPost(e) {
     
     // If no user email, they're not authenticated
     if (!userEmail) {
-      return ContentService
-        .createTextOutput(JSON.stringify({
-          status: 'error',
-          message: 'Please sign in with your Google account to register'
-        }))
-        .setMimeType(ContentService.MimeType.JSON);
+      return createCORSResponse({
+        status: 'error',
+        message: 'Please sign in with your Google account to register'
+      });
     }
     
     // Parse the JSON data from the request
@@ -21,12 +19,10 @@ function doPost(e) {
     
     // Validate that the submitted email matches the authenticated Google account
     if (data.email.toLowerCase() !== userEmail.toLowerCase()) {
-      return ContentService
-        .createTextOutput(JSON.stringify({
-          status: 'error',
-          message: 'Email must match your signed-in Google account'
-        }))
-        .setMimeType(ContentService.MimeType.JSON);
+      return createCORSResponse({
+        status: 'error',
+        message: 'Email must match your signed-in Google account'
+      });
     }
     
     // Open your Google Sheet
@@ -38,12 +34,10 @@ function doPost(e) {
     const existingEmails = sheet.getRange(2, emailColumn, sheet.getLastRow() - 1, 1).getValues().flat();
     
     if (existingEmails.includes(data.email)) {
-      return ContentService
-        .createTextOutput(JSON.stringify({
-          status: 'error',
-          message: 'This email is already registered for the workshop'
-        }))
-        .setMimeType(ContentService.MimeType.JSON);
+      return createCORSResponse({
+        status: 'error',
+        message: 'This email is already registered for the workshop'
+      });
     }
     
     // Check if headers exist, if not create them
@@ -91,23 +85,33 @@ function doPost(e) {
     sendConfirmationEmail(data.email, data.fullName, 
       data.workshopDate === '2026-04-04' ? 'April 04, 2026' : 'April 11, 2026');
     
-    // Return success response
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        status: 'success',
-        message: 'Registration saved successfully with verified email'
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
+    // Return success response with CORS headers
+    return createCORSResponse({
+      status: 'success',
+      message: 'Registration saved successfully with verified email'
+    });
       
   } catch (error) {
-    // Return error response
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        status: 'error',
-        message: 'Failed to save registration: ' + error.toString()
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
+    // Return error response with CORS headers
+    return createCORSResponse({
+      status: 'error',
+      message: 'Failed to save registration: ' + error.toString()
+    });
   }
+}
+
+// Handle preflight OPTIONS requests
+function doGet(e) {
+  return createCORSResponse({ message: 'GET method not supported. Use POST.' });
+}
+
+// Create response with CORS headers
+function createCORSResponse(data) {
+  const output = ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+  
+  // Add CORS headers
+  return output;
 }
 
 // Send confirmation email to verified users

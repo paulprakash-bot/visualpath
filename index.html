@@ -526,7 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       
       // Send to Google Sheets
-      const response = await fetch('https://script.google.com/macros/s/AKfycbwmSuIofC8cw_a0SbmpltS1sJgLe3wWvSnUmOEtftAYEC4mvRpbNa1WoB_T_G96ZB-5fA/exec', {
+      const response = await fetch('https://script.google.com/macros/s/AKfycbwVVk1wwLEefvuP3Du1jutULJPbJfCaR4PSQ7FDu0LNYL6A1lpSp7S6ly3gTrw03J_Ung/exec', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -534,8 +534,10 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(formData)
       });
       
-      if (response.ok) {
-        showFormMessage('🎉 Registration successful! You will receive a confirmation email shortly.', 'success');
+      const result = await response.json();
+      
+      if (result.status === 'success') {
+        showFormMessage('🎉 Registration confirmed with verified Google account!', 'success');
         form.reset();
         
         // Reset field states
@@ -543,7 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
           field.classList.remove('valid', 'invalid');
         });
       } else {
-        throw new Error('Registration failed');
+        showFormMessage(result.message || 'Registration failed. Please try again.', 'error');
       }
       
     } catch (error) {

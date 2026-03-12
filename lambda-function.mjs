@@ -28,10 +28,12 @@ export const handler = async (event) => {
     }
 
     if (method === 'OPTIONS') {
+        console.log('Handling OPTIONS request');
         return { statusCode: 200, headers: corsHeaders, body: '' };
     }
 
     if (method !== 'POST') {
+        console.log('Invalid method:', method);
         return {
             statusCode: 405,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -50,6 +52,7 @@ export const handler = async (event) => {
         try {
             requestData = typeof bodyContent === 'string' ? JSON.parse(bodyContent) : bodyContent;
         } catch (e) {
+            console.error('JSON Parse Error:', e);
             return {
                 statusCode: 400,
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -59,6 +62,7 @@ export const handler = async (event) => {
         
         console.log('Forwarding Request to Google...', requestData);
         const response = await makeHttpsRequest(GOOGLE_SCRIPT_URL, requestData);
+        console.log('Received response from Google:', response);
         
         return {
             statusCode: 200,
@@ -99,20 +103,27 @@ function makeHttpsRequest(url, data, followRedirectCount = 0) {
         };
 
         const req = https.request(options, (res) => {
-            // Handle redirects with GET instead of POST
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                console.log(`Following redirect to: ${res.headers.location}`);
-                return resolve(makeHttpsGetRequest(res.headers.location, followRedirectCount + 1));
-            }
-
             let body = '';
             res.on('data', (chunk) => body += chunk);
             res.on('end', () => {
+                console.log('Response status:', res.statusCode);
+                console.log('Response body:', body);
+                
+                // If redirect, follow with GET
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                    console.log(`Following redirect to: ${res.headers.location}`);
+                    return resolve(makeHttpsGetRequest(res.headers.location, followRedirectCount + 1));
+                }
+                
+                // Try to parse as JSON
                 try {
-                    resolve(JSON.parse(body));
+                    const jsonResponse = JSON.parse(body);
+                    resolve(jsonResponse);
                 } catch (e) {
+                    console.error('Failed to parse JSON:', e);
+                    // If not JSON but successful status, return as success
                     if (res.statusCode >= 200 && res.statusCode < 300) {
-                        resolve({ success: true, message: 'Success (Raw Response)', data: body });
+                        resolve({ success: true, message: 'Registration successful', data: body });
                     } else {
                         reject(new Error(`Upstream returned ${res.statusCode}: ${body}`));
                     }
@@ -120,7 +131,18 @@ function makeHttpsRequest(url, data, followRedirectCount = 0) {
             });
         });
 
-        req.on('error', (e) => reject(e));
+        req.on('error', (e) => {
+            console.error('Request error:', e);
+            reject(e);
+        });
+        
+        req.on('timeout', () => {
+            console.error('Request timeout');
+            req.destroy();
+            reject(new Error('Request timeout'));
+        });
+        
+        req.setTimeout(25000); // 25 second timeout
         req.write(postData);
         req.end();
     });
@@ -139,27 +161,43 @@ function makeHttpsGetRequest(url, followRedirectCount = 0) {
         };
 
         const req = https.request(options, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-                console.log(`Following redirect to: ${res.headers.location}`);
-                return resolve(makeHttpsGetRequest(res.headers.location, followRedirectCount + 1));
-            }
-
             let body = '';
             res.on('data', (chunk) => body += chunk);
             res.on('end', () => {
+                console.log('GET Response status:', res.statusCode);
+                console.log('GET Response body:', body.substring(0, 200)); // Log first 200 chars
+                
+                if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                    console.log(`Following redirect to: ${res.headers.location}`);
+                    return resolve(makeHttpsGetRequest(res.headers.location, followRedirectCount + 1));
+                }
+
                 try {
-                    resolve(JSON.parse(body));
+                    const jsonResponse = JSON.parse(body);
+                    resolve(jsonResponse);
                 } catch (e) {
+                    console.error('Failed to parse GET JSON:', e);
                     if (res.statusCode >= 200 && res.statusCode < 300) {
-                        resolve({ success: true, message: 'Success (Raw Response)', data: body });
+                        resolve({ success: true, message: 'Registration successful', data: body });
                     } else {
-                        reject(new Error(`Upstream returned ${res.statusCode}: ${body}`));
+                        reject(new Error(`Upstream returned ${res.statusCode}: ${body.substring(0, 100)}`));
                     }
                 }
             });
         });
 
-        req.on('error', (e) => reject(e));
+        req.on('error', (e) => {
+            console.error('GET Request error:', e);
+            reject(e);
+        });
+        
+        req.on('timeout', () => {
+            console.error('GET Request timeout');
+            req.destroy();
+            reject(new Error('GET Request timeout'));
+        });
+        
+        req.setTimeout(25000); // 25 second timeout
         req.end();
     });
 }

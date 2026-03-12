@@ -584,18 +584,18 @@ document.addEventListener("DOMContentLoaded", () => {
     btnLoading.style.display = 'inline';
     
     try {
-      // Prepare form data with verified email
+      // Prepare form data with verified email (ensure all values are strings)
       const formData = {
-        fullName: form.fullName.value,
+        fullName: form.fullName.value.trim(),
         email: verifiedEmail,
-        phone: form.phone.value,
-        company: form.company.value || 'Not specified',
+        phone: form.phone.value.trim(),
+        company: form.company.value.trim() || 'Not specified',
         workshopDate: form.workshopDate.value,
         experience: form.experience.value,
         role: form.role.value,
         timestamp: new Date().toISOString(),
         emailVerified: true,
-        googleUser: googleUser.name || form.fullName.value
+        googleUser: googleUser.name || form.fullName.value.trim()
       };
       
       // Send to AWS Lambda (CORS-free proxy)

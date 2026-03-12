@@ -9,6 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
+<script>
+// Define Google Sign-In callback before GSI script loads
+window.handleGoogleSignIn = function(response) {
+  console.log('Google Sign-In callback triggered');
+};
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -293,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let googleUser = null;
   let verifiedEmail = null;
 
-  // Handle Google Sign-In
+  // Override Google Sign-In callback
   window.handleGoogleSignIn = function(response) {
     try {
       // Decode JWT token to get user info

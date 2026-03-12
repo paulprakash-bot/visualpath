@@ -115,6 +115,8 @@ nav ul li a:hover{color:#4f46e5;}
 .registration-container{max-width:700px;margin:0 auto;text-align:center;}
 .registration h2{font-size:2.8rem;margin-bottom:12px;font-weight:700;color:#1a1a1a;}
 .registration>p{font-size:1.1rem;margin-bottom:40px;color:#666;}
+#googleSignInSection{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:30px;}
+#googleSignInSection > div{display:flex;justify-content:center;}
 .registration-form{background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:40px;border-radius:20px;border:1px solid rgba(255,255,255,0.8);box-shadow:0 8px 32px rgba(0,0,0,0.1);}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
 .form-field{display:flex;flex-direction:column;}
@@ -355,8 +357,10 @@ window.handleGoogleSignIn = function(response) {
 <h2>Register for Free Workshop</h2>
 <p>Limited seats available. Secure your spot now!</p>
 
-<!-- Google Sign-In Button -->
-<div id="googleSignInSection" style="text-align: center; margin-bottom: 30px;">
+<form class="registration-form" id="workshopForm">
+<!-- Google Sign-In Button at top of form -->
+<div id="googleSignInSection" style="margin-bottom: 25px; padding-bottom: 25px; border-bottom: 2px solid #e5e7eb;">
+<p style="font-size: 15px; color: #666; margin-bottom: 15px; font-weight: 500;">Sign in with Google to verify your email</p>
 <div id="g_id_onload"
      data-client_id="377692719209-msu08jr6gkhdfguthgur9jll4sir24hr.apps.googleusercontent.com"
      data-callback="handleGoogleSignIn"
@@ -370,10 +374,10 @@ window.handleGoogleSignIn = function(response) {
      data-shape="rectangular"
      data-logo_alignment="left">
 </div>
-<p style="margin-top: 10px; font-size: 14px; color: #666;">Sign in with Google to verify your email</p>
 </div>
 
-<form class="registration-form" id="workshopForm" style="display: none;">
+<!-- Form fields (initially disabled) -->
+<div id="formFields" style="opacity: 0.5; pointer-events: none;">
 <div class="form-row">
 <div class="form-field">
 <input type="text" id="fullName" name="fullName" placeholder="Full Name *" required>
@@ -432,6 +436,7 @@ window.handleGoogleSignIn = function(response) {
 </button>
 <div class="form-message" id="formMessage"></div>
 <p class="form-note">By registering, you agree to receive workshop updates via email</p>
+</div>
 </form>
 </div>
 </section>
@@ -509,25 +514,34 @@ document.addEventListener("DOMContentLoaded", () => {
       googleUser = payload;
       verifiedEmail = payload.email;
       
-      // Show success message
+      // Update Google Sign-In section to show success
       const signInSection = document.getElementById('googleSignInSection');
       signInSection.innerHTML = `
-        <div style="background: rgba(16,185,129,0.1); padding: 15px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.2);">
-          <p style="color: #10b981; font-weight: 600; margin: 0;">
+        <div style="background: rgba(16,185,129,0.1); padding: 15px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.2); text-align: center;">
+          <p style="color: #10b981; font-weight: 600; margin: 0; font-size: 14px;">
             ✅ Signed in as: ${verifiedEmail}
           </p>
-          <p style="color: #666; font-size: 14px; margin: 5px 0 0 0;">
-            Your email is verified. Please complete the registration form below.
+          <p style="color: #666; font-size: 13px; margin: 5px 0 0 0;">
+            Please complete the form below to register
           </p>
         </div>
       `;
       
-      // Show the registration form
-      document.getElementById('workshopForm').style.display = 'block';
+      // Enable form fields
+      const formFields = document.getElementById('formFields');
+      formFields.style.opacity = '1';
+      formFields.style.pointerEvents = 'auto';
+      formFields.style.transition = 'opacity 0.3s ease';
       
-      // Pre-fill email field
+      // Pre-fill and lock email field
       document.getElementById('email').value = verifiedEmail;
       document.getElementById('email').readOnly = true;
+      document.getElementById('email').style.backgroundColor = '#f3f4f6';
+      
+      // Scroll to form fields smoothly
+      setTimeout(() => {
+        formFields.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 300);
       
     } catch (error) {
       console.error('Google Sign-In error:', error);
@@ -813,20 +827,15 @@ document.addEventListener("DOMContentLoaded", () => {
       
       if (result.success) {
         showFormMessage('🎉 ' + result.message, 'success');
-        form.reset();
         
-        // Reset field states
-        form.querySelectorAll('.valid, .invalid').forEach(field => {
-          field.classList.remove('valid', 'invalid');
-        });
-        
-        // Hide form and show success
+        // Hide form fields and show final success message
         setTimeout(() => {
-          form.style.display = 'none';
-          document.getElementById('googleSignInSection').innerHTML = `
-            <div style="background: rgba(16,185,129,0.1); padding: 20px; border-radius: 12px; border: 1px solid rgba(16,185,129,0.2); text-align: center;">
-              <h3 style="color: #10b981; margin: 0 0 10px 0;">✅ Registration Successful!</h3>
-              <p style="color: #666; margin: 0;">Check your email for confirmation details.</p>
+          document.getElementById('workshopForm').innerHTML = `
+            <div style="background: rgba(16,185,129,0.1); padding: 30px; border-radius: 16px; border: 1px solid rgba(16,185,129,0.2); text-align: center;">
+              <div style="font-size: 48px; margin-bottom: 15px;">🎉</div>
+              <h3 style="color: #10b981; margin: 0 0 10px 0; font-size: 1.5rem;">Registration Successful!</h3>
+              <p style="color: #666; margin: 0; font-size: 1rem;">Check your email for confirmation details.</p>
+              <p style="color: #666; margin: 10px 0 0 0; font-size: 0.9rem;">We'll send you the workshop link 24 hours before the event.</p>
             </div>
           `;
         }, 2000);

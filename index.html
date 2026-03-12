@@ -598,8 +598,8 @@ document.addEventListener("DOMContentLoaded", () => {
         googleUser: googleUser.name || form.fullName.value
       };
       
-      // Send to Google Apps Script
-      const response = await fetch('https://script.google.com/macros/s/AKfycbybk_7ziBRsTVuYlz_pBDC9aCxwqhuc1uU-Do5KFdNk2FgrMeFUCY_KiNjUB_NKY1sk0w/exec', {
+      // Send to AWS Lambda (CORS-free proxy)
+      const response = await fetch('https://nkizhywszmx43nji5p4egvsrbe0jeska.lambda-url.ap-south-1.on.aws/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
